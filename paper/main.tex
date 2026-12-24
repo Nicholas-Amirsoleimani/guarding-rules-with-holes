@@ -1,0 +1,705 @@
+\documentclass[11pt]{amsart}
+
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{patterns,shapes.misc}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=1em
+
+% ------------------------------------------------------------ statements
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\numberwithin{equation}{section}
+
+% ------------------------------------------------------------ macros
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\m}[1]{\overline{#1}}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\step}[1]{\smallskip\noindent\emph{#1}}
+% styles shared by all figures
+\definecolor{lightq}{gray}{0.90}
+\tikzset{
+  wall/.style={line width=0.9pt,line cap=round,line join=round},
+  link/.style={line width=0.45pt,dash pattern=on 2.2pt off 1.6pt},
+  door/.style={line width=0.6pt,dash pattern=on 0.6pt off 1.8pt,line cap=round},
+  hole/.style={pattern=north east lines,pattern color=black!35},
+  bc/.style={circle,fill=black,draw=black,line width=0.4pt,inner sep=0pt,minimum size=3.4pt},
+  wc/.style={circle,fill=white,draw=black,line width=0.5pt,inner sep=0pt,minimum size=3.4pt},
+  sbc/.style={circle,fill=black,draw=black,line width=0.3pt,inner sep=0pt,minimum size=2.2pt},
+  swc/.style={circle,fill=white,draw=black,line width=0.4pt,inner sep=0pt,minimum size=2.2pt},
+  pt/.style={cross out,draw=black!75,line width=0.5pt,inner sep=0pt,minimum size=2.8pt},
+  lab/.style={font=\footnotesize,inner sep=1.5pt},
+  slab/.style={font=\scriptsize,inner sep=1pt},
+}
+\begin{document}
+
+\title[Two guarding rules that fail with holes]{Two guarding rules for orthogonal polygons\\ that fail with holes}
+\author{Nicholas Amirsoleimani}
+\address{Independent researcher}
+\email{namir@berkeley.edu}
+\date{23 December 2026}
+\subjclass[2020]{Primary 68U05; Secondary 05C70, 52C99}
+\keywords{Art gallery theorem, orthogonal polygon, holes, vertex guards, convex quadrangulation, vertex cover, maximal rectangles, packing}
+
+\begin{abstract}
+An orthogonal polygon with $n$ vertices and no holes can be guarded by $\floor{n/4}$ guards. We study two stronger rules that hold without holes, and show that both fail with holes.
+First, cut the polygon by diagonals into convex quadrilaterals, and give its vertices signs such that every edge and every diagonal joins vertices of different signs.
+Michael and Pinciu asked in 2016 whether $\floor{(n+h)/4}$ guards at vertices of the same sign always suffice if there are $h$ holes; they proved it for $h\le2$. The answer is no for every $h\ge3$.
+For $h\ge1$, their method shows that $\floor{(n+2h-2)/4}$ such guards always suffice, and we show that for all even $n\ge10h+2$ some polygons need this many.
+Second, Ma\ss berg conjectured in 2014 that as many guards as there are pairwise disjoint maximal rectangles always suffice, if guards may stand anywhere.
+We show that for every $h\ge1$ there is a polygon with $h$ holes that has at most $2h$ pairwise disjoint maximal rectangles and needs $3h$ guards.
+\end{abstract}
+
+\maketitle
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+How many guards are always enough to see a whole polygon if all its edges are horizontal or vertical? If it has $n$ corners and no holes, the answer is $\floor{n/4}$, by a theorem of Kahn, Klawe, and Kleitman \cite{KKK83}. Two rules say more about such a polygon.
+\begin{itemize}
+\item \emph{Guards of one sign.} Cut the polygon by diagonals into convex quadrilaterals, and give its corners signs such that every edge and every diagonal used joins a positive and a negative corner. Then $\floor{n/4}$ guards at corners of the same sign are enough.
+\item \emph{Disjoint rectangles.} As many guards as there are pairwise disjoint maximal rectangles in the polygon are enough. (There are at most $n/4$ of them.)
+\end{itemize}
+What happens if the polygon has $h$ holes? Let $n$ be the number of all corners, including those of the holes. Then $\floor{(n+h)/4}$ guards at corners are enough; this is Shermer's conjecture, proved in an earlier preprint of the author \cite{Shermer26}. If guards may stand anywhere, $\floor{n/4}$ guards are still enough, by a theorem of Hoffmann \cite{Hoffmann90}. Do the two rules still hold then, the first one with $\floor{(n+h)/4}$ instead of $\floor{n/4}$?
+Michael and Pinciu \cite{MichaelPinciu16} asked this for the first rule, and Ma\ss berg \cite{Massberg14} conjectured it for the second one. We show that both rules fail.
+
+\subsection{Definitions}\label{subsec:question}
+An \emph{orthogonal polygon with $h$ holes} is a bounded, connected set $P$ in the plane that equals the closure of its interior and whose boundary consists of
+$h+1$ pairwise disjoint simple polygons with all edges horizontal or vertical: an outer polygon and $h$ \emph{holes} inside it. Consecutive edges are perpendicular. We write $n$ for the number of
+\emph{all} corners (vertices), including those of the holes. A point $y$ of $P$ \emph{sees} a point $x$ if the segment $xy$ lies in $P$; the segment may touch the boundary. A set of
+points of $P$ is a \emph{guard set} if every point of $P$ is seen from one of them. Let $g(P)$ be the smallest size of a guard set.
+
+Kahn, Klawe, and Kleitman \cite{KKK83} proved that $P$ can be cut by noncrossing diagonals into convex quadrilaterals; see also \cite[Theorem~2.1]{ORourke87}. (A \emph{diagonal} is a segment between two corners whose inner points are inner points of $P$.) We call such a partition a \emph{convex quadrangulation}
+and its parts \emph{quads}. An angle of a quad may be $180^\circ$; if two edges of $P$ lie on one line, this cannot always be avoided, as the letter T with $8$ corners shows. The boundary polygons and the quads all have an even number of sides. So the graph formed by the edges of $P$ and the diagonals used is bipartite, and we can give each
+corner a sign in such a way that every edge and every diagonal used joins a \emph{positive} and a \emph{negative} corner. This graph is connected, so the signs are determined by the quadrangulation, up
+to an exchange of the two signs. If $h>0$, they may depend on the quadrangulation \cite[Section~2]{MichaelPinciu13}. A guard set is \emph{positive} or \emph{negative} if all its points are corners of this sign, and a \emph{same-sign}
+guard set is one of these two kinds.
+
+All rectangles have horizontal and vertical sides and a positive area. A rectangle in $P$ is \emph{maximal} if no other rectangle in $P$ contains it. Two rectangles are \emph{disjoint} if they have no common point; so rectangles that touch, along a side or in a single point, are not disjoint. A \emph{packing} is a set of pairwise disjoint maximal rectangles. Let $\nu(P)$ be the largest number of rectangles in a packing.
+
+\subsection{Guards of one sign}\label{subsec:signs}
+Same-sign guard sets are natural because a convex quad is seen from each of its corners and has two corners of each sign. So guards of one sign are enough, and to place them is to find a vertex cover of a graph.
+With this idea Michael and Pinciu \cite{MichaelPinciu16} gave new proofs and extensions of many results on guarding orthogonal polygons. If $h=0$, there are a positive and a negative guard set with
+at most $\floor{n/4}$ corners each \cite[Theorem~1]{MichaelPinciu16}.
+For every $h$, they found guard sets of both signs with at most $\floor{(n+2h)/4}$ corners each \cite[Theorem~2]{MichaelPinciu16}; without a condition on the signs, this number is due to O'Rourke \cite[Theorem~5.1]{ORourke87}.
+For $h\le2$ they found a same-sign guard set
+with at most $\floor{(n+h)/4}$ corners \cite[Theorem~3]{MichaelPinciu16}. The number $\floor{(n+h)/4}$ is the bound in Shermer's conjecture \cite[Conjecture~5.4]{ORourke87}, in which the signs may be mixed; the preprint \cite{Shermer26} comes with a formal proof of it. Michael and Pinciu asked whether this many guards of one sign are enough.
+
+\begin{question}[{Michael and Pinciu \cite[p.~413]{MichaelPinciu16}}]\label{q:mp}
+Does every orthogonal polygon with $n$ corners and $h$ holes have a same-sign guard set with at most $\floor{(n+h)/4}$ corners?
+\end{question}
+
+The answer is no.
+
+\begin{theorem}\label{thm:example}
+There is an orthogonal polygon with $n=20$ corners, $h=3$ holes and only one convex quadrangulation, in which every positive and every negative guard set has at least $6$ corners. Here $\floor{(n+h)/4}=5$.
+\end{theorem}
+
+We are not aware of an earlier answer. It matters that this polygon has only one convex quadrangulation, because the signs depend on it. The next two theorems give the right bound for $n\ge10h+2$.
+
+\begin{theorem}\label{thm:upper}
+Let $P$ be an orthogonal polygon with $n$ corners and $h\ge1$ holes, and fix any convex quadrangulation of $P$. Then there are a positive guard set $A_+$ and a negative guard set $A_-$ with
+\[
+|A_+|+|A_-|\ \le\ \frac n2+h-1 .
+\]
+So $P$ has a same-sign guard set with at most $\floor{(n+2h-2)/4}$ corners.
+\end{theorem}
+
+For $h\le2$ the second statement is the theorem of Michael and Pinciu quoted above, because $\floor{(n+2h-2)/4}=\floor{(n+h)/4}$ for even $n$. For larger $h$ they do not state it, but it follows by their method: cut the polygon along $h-1$ diagonals of the quadrangulation such that one hole is left, and then argue as they do for one hole. Section~\ref{sec:upper} gives a complete proof.
+If two edges of $P$ lie on one line, Corollary~\ref{cor:colors} gives the same bound without a quadrangulation of $P$ itself.
+
+\begin{theorem}\label{thm:chain}
+For every $h\ge1$ and every even $n\ge10h+2$ there is an orthogonal polygon with $n$ corners, $h$ holes and only one convex quadrangulation, in which every positive and every negative guard set has at least
+$\floor{(n+2h-2)/4}$ corners.
+\end{theorem}
+
+For $h\le2$ this is the bound $\floor{(n+h)/4}$ again. For $h\ge3$ choose an even $n\ge10h+2$ such that $n+2h-2$ is divisible by $4$. Then the polygon of Theorem~\ref{thm:chain} needs $\ceil{(h-2)/4}\ge1$ more guards than Question~\ref{q:mp} allows.
+So the answer is no for every $h\ge3$, and the difference is not bounded. Nor is there a bound of the form $(n+ch)/4+C$ with constants $c<2$ and $C$: for $n=10h+2$ we would get $3h\le(10h+2+ch)/4+C$ for all $h$.
+
+Table~\ref{tab:signs} shows what the signs cost.
+For a \emph{prescribed} sign, the bound of Michael and Pinciu is best possible \cite[Theorem~2]{MichaelPinciu16}. (For even $n\ge10h+2$ the polygons of Section~\ref{sec:chain} show this, too: there every negative guard set has at least $\floor{(n+2h)/4}$ corners.) If we may choose the sign, the bound goes down by $\frac12$ before rounding, and no more. Without a condition on the signs, it goes down by another $(h-2)/4$ if $h\ge2$.
+%
+\begin{table}[t]
+\caption{Vertex guards that always suffice for an orthogonal polygon with $h\ge1$ holes.}\label{tab:signs}
+\small
+\setlength{\tabcolsep}{4pt}%
+\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{0.355\textwidth}@{}}
+\hline
+Guards at & Number & Source & Best possible\\
+\hline
+corners of a prescribed sign & $\floor{(n+2h)/4}$ & \cite[Theorem~2]{MichaelPinciu16} & for $n\ge10h$ \cite{MichaelPinciu16}\\
+corners of one sign, our choice & $\floor{(n+2h-2)/4}$ & Theorem~\ref{thm:upper} & for $n\ge10h+2$ (Theorem~\ref{thm:chain})\\
+any corners & $\floor{(n+h)/4}$ & \cite[Theorem~1.2]{Shermer26} & for every $h$ and some $n$ \cite[Section~11]{Shermer26}\\
+\hline
+\end{tabular}
+\end{table}
+
+If $n$ is small compared with $h$, another bound of Michael and Pinciu is better: there are guard sets of both signs with at most $\floor{(4n+h-1)/13}$ corners each
+(\cite[Theorem~6]{MichaelPinciu13}, \cite[Theorem~4]{MichaelPinciu16}), and this number is
+smaller than ours if $3n<22(h-1)$ and the difference is not lost in rounding. A different restriction of a similar kind, guards at reflex corners only, is studied in \cite{MichaelPinciu15}; according to its summary, $\floor{(n+2h)/4}$ is the right number there for $n\ge10h$.
+
+\subsection{Disjoint maximal rectangles}\label{subsec:rects}
+Every point of $P$ lies in a maximal rectangle. So if a set of points meets all maximal rectangles, it is a guard set. If $P$ has no holes, some $\nu(P)$ points meet all of them: consider the graph that has the maximal rectangles as vertices and ``edges between pairs of rectangles with nonempty intersection'' \cite[Section~2]{Massberg14}. It is perfect by a theorem of Shearer \cite{Shearer82}, and pairwise intersecting rectangles have a common point.
+Hence $g(P)\le\nu(P)$ for polygons without holes \cite[Proposition~3]{Massberg14}. Every maximal rectangle contains at least four corners of $P$, so $\nu(P)\le n/4$, and Ma\ss berg got a new proof that $\floor{n/4}$ guards are enough. This count of corners is also right for polygons with holes. So the following statement would give a new proof of the theorem of Hoffmann \cite{Hoffmann90} mentioned above.
+
+\begin{conjecture}[{Ma\ss berg \cite[Conjecture~9]{Massberg14}, \cite[Conjecture~6.10]{Massberg15}}]\label{conj:rect}
+``In any rectilinear gallery which might contain holes the maximum size of a packing of maximal rectangles is an upper bound on the number of guards required to guard the gallery.''
+\end{conjecture}
+
+In our notation, it says that $g(P)\le\nu(P)$ for every orthogonal polygon $P$. This is false for every number $h\ge1$ of holes.
+
+\begin{theorem}\label{thm:rect:k}
+For every $h\ge1$ there is an orthogonal polygon $P$ with $h$ holes, $\nu(P)=2h$ and $g(P)=3h$.
+\end{theorem}
+
+Again, we are not aware of an earlier answer. Ma\ss berg himself pointed out that with holes the intersection graph need not be perfect: he shows a polygon with one hole for which it contains an induced $5$-cycle \cite[Figure~4]{Massberg14}. His conjecture is true for that polygon: there are three pairwise disjoint maximal rectangles, and three guards are enough.
+
+A polygon made of $13$ unit squares is already a counterexample (Proposition~\ref{prop:rect:Y}). The conjecture also fails if rectangles that only touch are counted as disjoint (Proposition~\ref{prop:rect:Z}). But $g(P)$ is still bounded by a function of $\nu(P)$, and $\nu(P)=2$ implies $g(P)\le3$ (Proposition~\ref{prop:rect:upper}).
+
+\subsection{Plan of the paper}
+Sections~\ref{sec:example} to~\ref{sec:remarks} are about guards of one sign: Section~\ref{sec:example} proves Theorem~\ref{thm:example}, Section~\ref{sec:upper} Theorem~\ref{thm:upper}, and Section~\ref{sec:chain} Theorem~\ref{thm:chain}. The proof of the upper bound does not look at the polygon itself, only at the way in which the quads are glued together. Section~\ref{sec:rectangles} is about rectangles and can be read independently.
+
+The two parts do not use each other, but the reason is the same. Without holes certain graphs are perfect: the two diagonal graphs of Michael and Pinciu, which are defined in Section~\ref{sec:example}, are trees, and the intersection graph of the maximal rectangles is perfect by the theorem of Shearer. With a hole these graphs may contain an induced $5$-cycle, the smallest graph that is not perfect. This was known: see \cite[Section~3]{MichaelPinciu16} for the diagonal graphs and \cite[Figure~4]{Massberg14} for the rectangles. All our lower bounds come from $5$-cycles; for the rectangles, from five points of which no guard sees three.
+
+%=====================================================================
+\section{Guards of one sign: a polygon with 20 corners}\label{sec:example}
+
+Let $\cQ$ be a convex quadrangulation of $P$. As in \cite{MichaelPinciu13,MichaelPinciu16}, the \emph{positive diagonal graph} $G_+$ has the positive corners as vertices and, for every quad, one edge that joins its two positive corners. The \emph{negative diagonal
+graph} $G_-$ is defined in the same way. A \emph{vertex cover} of a graph is a set of vertices that contains an end of every edge, and $\tau(G)$ is the smallest size of a vertex cover of $G$. A vertex cover
+of $G_+$ contains a corner of every quad, so it is a positive guard set. The following condition gives the converse.
+
+\begin{lemma}\label{lem:witness}
+Suppose that every quad $Q$ of $\cQ$ contains a point $w_Q$ that is seen from the four corners of $Q$ and from no other corner of $P$. Then $\cQ$ is the only convex quadrangulation of $P$. The positive guard sets are exactly the
+vertex covers of $G_+$, and the negative guard sets are exactly the vertex covers of $G_-$.
+\end{lemma}
+
+\begin{proof}
+Let $\cQ'$ be a convex quadrangulation of $P$, and let $Q\in\cQ$. The point $w_Q$ lies in a quad $Q'$ of $\cQ'$. As $Q'$ is convex, its four corners see $w_Q$, so they are the corners of $Q$, and $Q'=Q$. Hence $\cQ\subseteq\cQ'$. The quads of $\cQ$ fill
+$P$, so $\cQ'=\cQ$. A positive guard set sees all points $w_Q$, so it contains a positive corner of every quad, that is, it is a vertex cover of $G_+$. The same holds for the negative sign.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\input{figs/fig_example}
+\caption{(a)~The polygon of Theorem~\ref{thm:example} with its three holes (hatched), its only convex quadrangulation (dashed) and the twelve points of Table~\ref{tab:example}. Positive corners are black, negative ones are white. (b)~The graph $G_+$. (c)~The graph $G_-$.}\label{fig:example}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:example}]
+Let $P$ be the polygon in Figure~\ref{fig:example}(a). Its positive corners $1,\dots,10$ and its negative corners $\m1,\dots,\m{10}$ are
+\[
+\begin{array}{@{}r@{\ }lllllllll@{}}
+1,\dots,10:&(12,7),&(7,6),&(6,3),&(9,4),&(10,5),&(11,1),&(0,0),&(1,2),&(3,4),\ (4,5);\\
+\m1,\dots,\m{10}:&(3,7),&(6,5),&(7,4),&(10,2),&(9,6),&(11,5),&(12,0),&(1,1),&(0,4),\ (4,3).
+\end{array}
+\]
+The outer polygon has the corners $7,\m7,1,\m1,9,\m9$, in this order, and the holes have the corners $6,\m8,8,\m4,5,\m6$, then $3,\m{10},10,\m2$, and $4,\m3,2,\m5$. So $n=20$ and $h=3$.
+
+\emph{The quads.} Table~\ref{tab:example} lists twelve quadrilaterals, with their corners in counterclockwise order. They are convex. Every edge of $P$ is a side of exactly one of them, and every other side belongs to exactly two of them, which pass through it in opposite directions.
+So if we go around all twelve quadrilaterals counterclockwise, what remains is one round along the boundary of $P$, with $P$ on the left. Hence the winding numbers of the twelve quadrilaterals around a point add up to $1$ if the point is in $P$ and to $0$ if it is not (for points that
+are not on a side). So the quadrilaterals form a convex quadrangulation of $P$, and its signs are those given above.
+
+\emph{The points.} The part of the exterior of $P$ inside the box $[0,12]\times[0,7]$ contains the five open rectangles
+\begin{gather*}
+X_1=(1,11)\times(1,2),\quad X_2=(10,11)\times(1,5),\quad X_3=(4,6)\times(3,5),\\
+X_4=(7,9)\times(4,6),\quad X_5=(0,3)\times(4,7).
+\end{gather*}
+A segment that meets one of them does not lie in $P$. For each quad, Table~\ref{tab:example} gives a point in it. The four corners of the quad see this point, since the quad is convex. For each of the other $16$ corners, the last column names a rectangle
+that the segment from the point to this corner meets. So Lemma~\ref{lem:witness} applies: the quadrangulation is the only one, and we have to show that $\tau(G_+)\ge6$ and $\tau(G_-)\ge6$.
+
+\begin{table}[t]
+\caption{The twelve quads, a point in each of them, and what hides it from the other corners.}\label{tab:example}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\hline
+Quad & Point & Corners that do not see the point\\
+\hline
+$1\;\m{1}\;2\;\m{5}$ & $(8,\frac{25}{4})$ & $X_2$: $6,\,\m{7}$;\ \ $X_3$: $7,\,8,\,9,\,\m{8},\,\m{10}$;\ \ $X_4$: $3,\,4,\,5,\,10,\,\m{2},\,\m{3},\,\m{4},\,\m{6}$;\ \ $X_5$: $\m{9}$\\
+$2\;\m{2}\;3\;\m{3}$ & $(\frac{13}{2},\frac{9}{2})$ & $X_1$: $6,\,\m{7}$;\ \ $X_3$: $7,\,8,\,9,\,10,\,\m{1},\,\m{8},\,\m{10}$;\ \ $X_4$: $1,\,4,\,5,\,\m{4},\,\m{5},\,\m{6}$;\ \ $X_5$: $\m{9}$\\
+$3\;\m{4}\;4\;\m{3}$ & $(8,\frac{7}{2})$ & $X_1$: $6,\,7,\,\m{7},\,\m{8}$;\ \ $X_2$: $\m{6}$;\ \ $X_3$: $8,\,9,\,10,\,\m{9},\,\m{10}$;\ \ $X_4$: $1,\,2,\,5,\,\m{1},\,\m{2},\,\m{5}$\\
+$4\;\m{4}\;5\;\m{5}$ & $(\frac{19}{2},\frac{17}{4})$ & $X_1$: $7,\,\m{8}$;\ \ $X_2$: $1,\,6,\,\m{6},\,\m{7}$;\ \ $X_3$: $8,\,9,\,10,\,\m{10}$;\ \ $X_4$: $2,\,3,\,\m{1},\,\m{2},\,\m{3}$;\ \ $X_5$: $\m{9}$\\
+$5\;\m{6}\;1\;\m{5}$ & $(\frac{21}{2},\frac{21}{4})$ & $X_1$: $7,\,\m{8}$;\ \ $X_2$: $4,\,6,\,\m{4},\,\m{7}$;\ \ $X_3$: $8,\,9,\,\m{10}$;\ \ $X_4$: $2,\,3,\,10,\,\m{1},\,\m{2},\,\m{3}$;\ \ $X_5$: $\m{9}$\\
+$6\;\m{8}\;7\;\m{7}$ & $(\frac{3}{2},\frac{1}{2})$ & $X_1$: $3,\,4,\,5,\,8,\,9,\,10,\,\m{3},\,\m{4},\,\m{6},\,\m{9},\,\m{10}$;\ \ $X_3$: $2,\,\m{2}$;\ \ $X_4$: $1,\,\m{5}$;\ \ $X_5$: $\m{1}$\\
+$7\;\m{8}\;8\;\m{9}$ & $(\frac{1}{2},\frac{5}{4})$ & $X_1$: $3,\,4,\,6,\,9,\,10,\,\m{4},\,\m{6},\,\m{7},\,\m{10}$;\ \ $X_3$: $1,\,2,\,\m{2},\,\m{3},\,\m{5}$;\ \ $X_4$: $5$;\ \ $X_5$: $\m{1}$\\
+$8\;\m{10}\;9\;\m{9}$ & $(2,\frac{7}{2})$ & $X_1$: $6,\,7,\,\m{7},\,\m{8}$;\ \ $X_3$: $1,\,2,\,3,\,4,\,5,\,\m{2},\,\m{3},\,\m{4},\,\m{5},\,\m{6}$;\ \ $X_5$: $10,\,\m{1}$\\
+$9\;\m{10}\;10\;\m{1}$ & $(\frac{13}{4},\frac{9}{2})$ & $X_1$: $6,\,7,\,\m{8}$;\ \ $X_3$: $2,\,3,\,4,\,5,\,\m{2},\,\m{3},\,\m{4},\,\m{6},\,\m{7}$;\ \ $X_4$: $1,\,\m{5}$;\ \ $X_5$: $8,\,\m{9}$\\
+$1\;\m{6}\;6\;\m{7}$ & $(\frac{23}{2},\frac{3}{2})$ & $X_1$: $3,\,7,\,8,\,\m{4},\,\m{8},\,\m{9},\,\m{10}$;\ \ $X_2$: $4,\,5,\,\m{1},\,\m{2},\,\m{3},\,\m{5}$;\ \ $X_3$: $9,\,10$;\ \ $X_4$: $2$\\
+$10\;\m{2}\;2\;\m{1}$ & $(5,\frac{11}{2})$ & $X_1$: $6,\,7,\,\m{7},\,\m{8}$;\ \ $X_3$: $3,\,8,\,9,\,\m{3},\,\m{4},\,\m{10}$;\ \ $X_4$: $1,\,4,\,5,\,\m{5},\,\m{6}$;\ \ $X_5$: $\m{9}$\\
+$8\;\m{4}\;3\;\m{10}$ & $(5,\frac{14}{5})$ & $X_1$: $6,\,7,\,\m{7},\,\m{8}$;\ \ $X_2$: $\m{6}$;\ \ $X_3$: $2,\,4,\,9,\,10,\,\m{1},\,\m{2},\,\m{3},\,\m{9}$;\ \ $X_4$: $1,\,5,\,\m{5}$\\
+\hline
+\end{tabular}
+\end{table}
+
+\emph{The covers.} Read off the table, the edges of $G_+$ are those of a $5$-cycle, of a path, and three more:
+\[
+1\,2,\ \ 2\,3,\ \ 3\,4,\ \ 4\,5,\ \ 5\,1;\qquad 6\,7,\ \ 7\,8,\ \ 8\,9,\ \ 9\,10;\qquad 1\,6,\ \ 2\,10,\ \ 3\,8 .
+\]
+Suppose that there is a vertex cover with at most $5$ vertices. The $5$-cycle needs three of them. The path on $6,\dots,10$ needs two, because $6\,7$ and $9\,10$ have no common end. So there are exactly three on the cycle and exactly two on the path, and each of these two covers two of the four
+edges of the path; hence they are $7$ and $9$. The vertices $6$, $8$ and $10$ are not in the cover, so the last three edges force $1$, $3$ and $2$ into it. These are the three on the cycle, and the edge $4\,5$ is not covered, a contradiction.
+
+The graph $G_-$ has the same $5$-cycle and the same path on the vertices $\m1,\dots,\m{10}$, and the edges $\m5\,\m6$, $\m1\,\m{10}$ and $\m4\,\m{10}$. In the same way, a vertex cover with at most $5$ vertices would contain $\m7$ and $\m9$ and neither $\m6$ nor $\m{10}$. So it would contain $\m5$, $\m1$ and $\m4$, and the edge
+$\m2\,\m3$ would not be covered.
+\end{proof}
+
+Six corners of either sign are enough, by Theorem~\ref{thm:upper}, for instance $1,2,4,7,8,9$ or $\m1,\m2,\m4,\m6,\m7,\m9$. With mixed signs, the five corners $1,7,9,\m2,\m4$ see the whole polygon.
+
+%=====================================================================
+\section{Guards of one sign: the upper bound}\label{sec:upper}
+
+Fix a convex quadrangulation of an orthogonal polygon $P$ with $n$ corners and $h\ge1$ holes. From now on we use only how its quads are glued together. A \emph{complex} consists of $q$ quads, some of whose sides are glued together in pairs, with the following properties.
+\begin{enumerate}
+\item[(1)] The complex is connected: from any quad one can get to any other one through glued sides.
+\item[(2)] Every corner has a sign, and the ends of every side have different signs. The four corners of a quad are different.
+\item[(3)] For every corner $x$, the quads with the corner $x$ form a row $Q_1,\dots,Q_k$, $k\ge1$, in which $Q_j$ and $Q_{j+1}$ are glued along a side that ends in $x$, and no other glued sides end in $x$. (So the row does not close up.)
+\item[(4)] One can go around every quad in one of the two directions so that the two quads at a glued side pass through this side in opposite directions.
+\end{enumerate}
+The quads of $P$ form a complex: (1) holds because the interior of $P$ is connected, also without finitely many points; for (3), note that near a corner $x$ the set $P$ is an angle between two edges, and the quads at $x$ lie in it side by side; for (4), go around every quad counterclockwise. The angles of the outer polygon, with $n_0$ corners, add up to $(n_0-2)\pi$, and
+a hole with $n_1$ corners contributes $(n_1+2)\pi$. So the angles of $P$ add up to $(n-2+2h)\pi$, and those of a quad to $2\pi$. Hence
+\begin{equation}\label{eq:q}
+q=\frac n2+h-1 .
+\end{equation}
+
+In any complex, let $d$ be the number of pairs of glued sides. A corner with $k$ quads is an end of $k-1$ glued sides, and every glued side has one positive end. The quads have $2q$ positive corners altogether, if we count each of them once for every quad. The same holds for the negative ones. Hence
+\begin{equation}\label{eq:N}
+\text{there are }2q-d\text{ positive corners and }2q-d\text{ negative corners.}
+\end{equation}
+For $P$ both numbers are $n/2$, since the signs alternate along the boundary, and \eqref{eq:q} gives $d=q+h-1\ge q$. The graphs $G_+$ and $G_-$ are defined as before; they have $q$ edges each. (In a complex, two quads may give two edges with the same ends.) Both graphs are connected by (1), because quads that are glued together have a common positive corner and a common negative one. So Theorem~\ref{thm:upper} follows from the next proposition, since the smaller one of two integers with the sum at most $q$ is at most
+$\floor{q/2}=\floor{(n+2h-2)/4}$.
+
+\begin{proposition}\label{prop:sum}
+If $d\ge q$, then $\tau(G_+)+\tau(G_-)\le q$.
+\end{proposition}
+
+The proof follows that of Michael and Pinciu for $h\le2$ \cite[Section~5]{MichaelPinciu16}; our straight quads and turns are their balanced and skew quadrilaterals. We write it for complexes, so it does not matter what becomes of the polygon when it is cut.
+
+\begin{proof}
+\step{Step 1: We may assume that $d=q$.} The \emph{dual graph} has the quads as nodes and an edge for every pair of glued sides. It is connected. If $d>q$, it has a cycle, and we can separate two glued sides that belong to an edge of this cycle. By (3) both ends of this side split into two corners. The new complex satisfies (1) to (4) with the same $q$ and with $d-1$ instead of $d$. If we identify the
+split corners again, every vertex cover of a new diagonal graph becomes a vertex cover of the old one, with no more vertices. So $\tau(G_+)$ and $\tau(G_-)$ have not become smaller. We repeat this until $d=q$.
+(This is the usual argument of cutting along a diagonal \cite[p.~126]{ORourke87}, by which $h=2$ is reduced to $h=1$ in \cite{MichaelPinciu16}.)
+
+\step{Step 2: The ring.} Let $d=q$, and put $N=q$. By \eqref{eq:N} the connected graphs $G_+$ and $G_-$ have $N$ vertices and $N$ edges each. So each of them has exactly one cycle, $C_+$ and $C_-$. (Two edges with the same ends count as a cycle.) The dual graph is connected with $N$ nodes and $N$ edges, too. Let $Q_1,\dots,Q_r$ be the quads on its only cycle, the \emph{ring}, and
+let $e_i$ be the side along which $Q_i$ and $Q_{i+1}$ are glued (indices modulo~$r$). Here $r\ge2$, because two sides of the same quad cannot be glued together: two of its corners would become one. Let $a_i$ be the positive end of $e_i$ and $b_i$ the negative one. The quad $Q_i$ has the two different sides $e_{i-1}$ and $e_i$. Either they are opposite; then we
+call $Q_i$ \emph{straight}, and $a_{i-1}\ne a_i$ and $b_{i-1}\ne b_i$. Or they have a common corner, the \emph{pivot}; then we call $Q_i$ a \emph{turn}. If the pivot is negative, then $b_{i-1}=b_i$ and $a_{i-1}\ne a_i$, and if it is positive, it is the other way round.
+
+\emph{The edges of $C_+$ are the positive diagonals of the straight quads and of the turns with a negative pivot, and $C_+$ passes through all $a_i$.} For consider the closed walk $a_1,a_2,\dots,a_r,a_1$ in $G_+$. It uses exactly these edges, each of them once. A closed walk that uses no edge twice consists of cycles; so it is $C_+$ if it has any edge at all. If it had none, all quads of the
+ring would be turns with the same pivot, and the row of quads at this corner would close up, contrary to (3). The same holds for $C_-$ with the signs exchanged.
+
+\step{Step 3: Trees.} \emph{If $T$ is a tree with an even number $2t\ge2$ of vertices and $v$ is one of them, then $T$ has a vertex cover with at most $t$ vertices that contains $v$} (a special case of \cite[Lemma~9]{MichaelPinciu16}). For the vertices of $T$ fall into two classes such that every edge joins different classes, and each class is a vertex cover. If the class of $v$ has at most $t$ vertices, we take it. If not, the other class has at most
+$t-1$, and we add~$v$.
+
+Let $G$ be $G_+$ or $G_-$, let $C$ be its cycle, and let $v$ be a vertex of $C$. If we remove an edge of $C$ that ends in $v$, we get a tree with $N$ vertices, and a vertex cover of this tree that contains $v$ covers the removed edge, too. So \emph{if $N$ is even, $\tau(G)\le N/2$}, and in this case the proposition is proved. \emph{If $N$ is odd, $\tau(G)\le(N+1)/2$}: take the smaller class of the tree, which
+has at most $(N-1)/2$ vertices, and add~$v$.
+
+From now on let $N$ be odd. \emph{It is enough to show that $\tau(G)\le(N-1)/2$ for one of the two graphs $G$.} This is true in the following situation \cite[Lemma~14]{MichaelPinciu16}.
+\begin{equation}\label{eq:pendant}
+\begin{minipage}{0.86\textwidth}
+\emph{$G$ is the union of a tree $T$ with an even number of vertices and a graph $G'$ that contains $C$; they have no edge and only one vertex $v$ in common, and $v$ lies on $C$.}
+\end{minipage}
+\end{equation}
+For let $T$ have $2t$ vertices. Since $G$ is connected, $G'$ is, too. If we remove from $G'$ an edge of $C$ that ends in $v$, we get a tree with $N+1-2t$ vertices, which is an even number. So $T$ and this tree have vertex covers with at most $t$ and $(N+1)/2-t$ vertices that both contain $v$. Their union has at most $(N+1)/2-1$ vertices, and it covers $G$, including the removed edge.
+
+\step{Step 4: No turns.} Suppose that all quads of the ring are straight. Go around the quads as in (4). Then two opposite sides of a quad are passed both from the positive to the negative end or both in the other way. Each $e_i$ is passed in one way in $Q_i$ and in the other way in $Q_{i+1}$. So the two ways alternate along the ring, and $r$ is even. By Step~2, $C_+$ has $r$ edges. A graph whose only cycle is even has two classes of
+vertices such that every edge joins different classes. The smaller class of $G_+$ is a vertex cover with at most $(N-1)/2$ vertices.
+
+\begin{figure}[t]
+\centering
+\input{figs/fig_turn}
+\caption{A turn $Q$ with the pivot $b'$. The ring goes on in the gray quads. $D_1$ and $D_2$ consist of the quads behind the other two sides; they may be empty.}\label{fig:turn}
+\end{figure}
+
+\step{Step 5: A turn.} Now let a quad $Q$ of the ring be a turn. We may assume that its pivot $b'$ is negative; otherwise exchange the signs. Let $a,b,a',b'$ be the corners of $Q$ in cyclic order (Figure~\ref{fig:turn}). So $b'a$ and $b'a'$ are the sides where the ring goes on, and $ab$ and $ba'$ are not glued to quads of the ring, because the dual graph has only one cycle. By Step~2,
+\begin{equation}\label{eq:on}
+a\text{ and }a'\text{ lie on }C_+,\qquad b'\text{ lies on }C_-,\qquad bb'\text{ is not an edge of }C_- .
+\end{equation}
+If the side $ab$ is glued, its edge in the dual graph is not on the cycle, so without this edge the dual graph falls into two connected parts; let $D_1$ be the set of the quads in the part without $Q$. If $ab$ is not glued, let $D_1$ be empty. Define $D_2$ in the same way for the side $ba'$. So $D_1$ and $D_2$ are disjoint and contain no quad of the ring, and $ab$ is the only side along which a quad of $D_1$ is glued to a quad outside $D_1$. By (3), a corner that belongs to a quad of $D_1$ and to a quad outside $D_1$ is an end of such a side. So
+\emph{$D_1$ has only the corners $a$ and $b$ in common with the other quads, and $D_2$ only the corners $a'$ and $b$.} The row of quads at $b$ contains no other quads than $Q$ and quads of $D_1$ and $D_2$, because $ab$ and $ba'$ are the only sides of $Q$ that end in $b$.
+
+Let $D_1$ and $D_2$ consist of $z_1$ and $z_2$ quads. The cycles $C_+$ and $C_-$ consist of diagonals of ring quads. So the positive diagonals of the quads of $D_1$ form a tree $T_1$ with $z_1$ edges if $z_1\ge1$, since $D_1$ is connected; it has only the vertex $a$ in common with the rest of $G_+$. In the same way we get a tree $T_2$ with $z_2$ edges at $a'$. Finally, the negative diagonals of the quads of $D_1$ and $D_2$, together with the edge $bb'$, form a connected graph, because $b$ is a corner of $Q$ and of $D_1$ and $D_2$ if
+these are not empty. By \eqref{eq:on} it contains no edge of $C_-$. So it is a tree $T$ with $z_1+z_2+1$ edges, and it has only the vertex $b'$ in common with the rest of $G_-$.
+
+If $z_1+z_2$ is even, $T$ has the even number $z_1+z_2+2$ of vertices, and \eqref{eq:pendant} holds for $G_-$, $T$ and $v=b'$. If $z_1+z_2$ is odd, then one of the two numbers is odd, say $z_1$. Then $T_1$ has the even number $z_1+1$ of vertices, and \eqref{eq:pendant} holds for $G_+$, $T_1$ and $v=a$. (For $z_2$ take $T_2$ and $a'$.) In all cases $\tau(G)\le(N-1)/2$ for one of the two graphs.
+\end{proof}
+
+The proof does not use that the polygon lies in the plane, only that the surface made of the quads is orientable. Condition~(4) cannot be omitted: if three straight quads are glued together in a ring to form a M\"obius strip, then $G_+$ and $G_-$ are triangles, and $\tau(G_+)+\tau(G_-)=4>3$.
+
+%=====================================================================
+\section{Guards of one sign: the bound is best possible for \texorpdfstring{$n\ge10h+2$}{n >= 10h+2}}\label{sec:chain}
+
+\subsection*{The polygons}
+In the polygons of Michael and Pinciu for a prescribed sign \cite[Figure~4]{MichaelPinciu16}, every hole comes with ten corners and costs three guards. We make polygons in which this is so for both signs at once.
+
+The \emph{block} $B$ is the polygon with the outer corners $(0,-1)$, $(6,-1)$, $(6,1)$, $(4,1)$, $(4,8)$, $(1,8)$, $(1,4)$, $(0,4)$ and the hole $[2,3]\times[0,7]$. For $m\ge1$ let $R_m$ consist of $m$ copies $B_1,\dots,B_m$ of $B$, where $B_i$ is $B$ shifted by $(6(i-1),-3(i-1))$, and where the common part of the boundaries of $B_i$ and $B_{i+1}$, for
+$i=1,\dots,m-1$, is opened. In the coordinates of $B_i$, this common part is the whole right side of $B_i$, $x=6$ and $-1\le y\le1$; in the coordinates of $B_{i+1}$ it is the part $x=0$, $2\le y\le4$ of the left side. We call it the \emph{right door} of $B_i$ and the \emph{left door} of $B_{i+1}$ (Figure~\ref{fig:chain}).
+
+\begin{figure}[t]
+\centering
+\input{figs/fig_chain}
+\caption{(a)~A block with two open doors (dotted), its six quads and the points $w_1,\dots,w_6$. (b)~The polygon $R_{3,2}$ with $n=36$ corners and $h=3$ holes. It needs $10$ guards of one sign, for either sign, whereas $\floor{(n+h)/4}=9$.}\label{fig:chain}
+\end{figure}
+
+We \emph{use the coordinates of $B_i$} when we speak about $B_i$, and we give names to these corners:
+\begin{equation}\label{eq:corners}
+\begin{array}{lllll}
+1=(2,0),&2=(6,-1),&3=(4,1),&4=(3,7),&5=(1,8);\\
+\m1=(1,4),&\m2=(0,-1),&\m3=(3,0),&\m4=(4,8),&\m5=(2,7).
+\end{array}
+\end{equation}
+The corners $2$ and $\m1$ need a remark. The point $(6,1)$ is a corner of $R_m$ only if $i=m$; otherwise the edge that begins at the corner $3$ of $B_i$ ends at the corner $\m1$ of $B_{i+1}$, which is $(7,1)$. We write $\m1''$ for this corner, $(7,1)$ or $(6,1)$. We write $2'$ for the corner $2$ of $B_{i-1}$, which is $(0,2)$, and for $i=1$ let $2'=(0,4)$.
+So $R_m$ has $10$ corners for every block and two more, $2'$ for $i=1$ and $\m1''$ for $i=m$. Hence $n=10m+2$, and $h=m$.
+
+Each block has six quads, with corners in counterclockwise order:
+\begin{equation}\label{eq:quads}
+\begin{array}{lll}
+Q_1=\m1\,2'\,\m2\,1,\quad&Q_2=\m2\,2\,\m3\,1,\quad&Q_3=\m3\,2\,\m1''\,3,\\
+Q_4=\m3\,3\,\m4\,4,&Q_5=\m5\,4\,\m4\,5,&Q_6=5\,\m1\,1\,\m5 .
+\end{array}
+\end{equation}
+They are convex, every edge of $R_m$ is a side of one of the $6m$ quads, and every other side belongs to two of them, which pass through it in opposite directions; the side $2\,\m1''$ of $Q_3$ belongs to $Q_1$ of the next block, too. As in Section~\ref{sec:example}, they form a convex quadrangulation of $R_m$. The corners with a bar are negative, the others positive.
+
+\subsection*{The guards}
+Consider these points in $B_i$; $w_j$ lies in $Q_j$:
+\[
+w_1=(\tfrac18,\tfrac32),\quad w_2=(\tfrac52,-\tfrac1{10}),\quad w_3=(\tfrac{17}4,\tfrac12),\quad w_4=(\tfrac72,2),\quad w_5=(\tfrac52,\tfrac{15}2),\quad w_6=(\tfrac54,6).
+\]
+
+\begin{lemma}\label{lem:points}
+In $R_m$, the point $w_j$ of $B_i$ is seen from the four corners of the quad $Q_j$ of $B_i$ and from no other corner.
+\end{lemma}
+
+\begin{proof}
+The four corners see $w_j$, because $Q_j$ is convex. In the coordinates of $B_i$, the open rectangles
+\[
+H=(2,3)\times(0,7),\qquad K=(4,6)\times(1,8),\qquad L=(0,1)\times(4,8)
+\]
+lie outside $R_m$, for every $i$. For the ten corners \eqref{eq:corners} and for $2'$ and $\m1''$, in both possible places, Table~\ref{tab:chain} gives a rectangle that the segment from $w_j$ meets if the corner does not belong to $Q_j$.
+
+\begin{table}[t]
+\caption{The points of a block and what hides them from the other corners of the block.}\label{tab:chain}
+\small
+\begin{tabular}{@{}lll@{}}
+\hline
+Point & Seen from & Not seen from\\
+\hline
+$w_1$ & $1,\,2',\,\m1,\,\m2$ & $H$: $2,\,3,\,4,\,\m3,\,\m4,\,\m1''$;\ \ $L$: $5,\,\m5$\\
+$w_2$ & $1,\,2,\,\m2,\,\m3$ & $H$: $2',\,3,\,4,\,5,\,\m1,\,\m4,\,\m5,\,\m1''$\\
+$w_3$ & $2,\,3,\,\m3,\,\m1''$ & $H$: $1,\,2',\,5,\,\m1,\,\m2,\,\m5$;\ \ $K$: $4,\,\m4$\\
+$w_4$ & $3,\,4,\,\m3,\,\m4$ & $H$: $1,\,2',\,5,\,\m1,\,\m2,\,\m5$;\ \ $K$: $2,\,\m1''$\\
+$w_5$ & $4,\,5,\,\m4,\,\m5$ & $H$: $1,\,2,\,2',\,3,\,\m1,\,\m2,\,\m3,\,\m1''$\\
+$w_6$ & $1,\,5,\,\m1,\,\m5$ & $H$: $2,\,3,\,4,\,\m3,\,\m4,\,\m1''$;\ \ $L$: $2',\,\m2$\\
+\hline
+\end{tabular}
+\end{table}
+
+All other corners belong to other blocks, and a segment in $R_m$ from $w_j$ to such a corner passes through a door of $B_i$. ($B_1$ has no left door, and $B_m$ has no right door.)
+
+\emph{The left door} consists of the points $(0,s)$ with $2\le s\le4$. The segments from $w_2$, $w_3$, $w_4$ and $w_5$ to these points meet $H$, and those from $w_6$ meet $L$. A line from $w_1$ through a point of the left door rises to the left, by at least $4$ for every unit. So behind the door it reaches the height $4$ before $x=-1$. There it leaves $R_m$, because the edge from the corner $3$ of $B_{i-1}$ to the corner $\m1$ of $B_i$ has the height $4$ and goes from $x=-2$ to $x=1$. Up to
+there it meets no corner of $R_m$, except perhaps $2'$, which is in the table.
+
+\emph{The right door} consists of the points $(6,s)$ with $-1\le s\le1$. The segments from $w_1$, $w_5$ and $w_6$ to these points meet $H$, and those from $w_4$ meet $K$. A line from $w_2$ through a point of the door that does not meet $H$ has a slope between $-\frac9{35}$ and $\frac15$, and a line from $w_3$ through a point of the door has a slope between $-\frac67$ and $\frac27$. So for $6\le x\le8$ all these lines have heights between $-3$ and $4$. The hole of $B_{i+1}$ is $[8,9]\times[-3,4]$
+in our coordinates, so the lines leave $R_m$ at $x=8$ at the latest. The only corners of $R_m$ with $6\le x\le8$ and a height strictly between $-3$ and $4$ are $2=(6,-1)$ and $\m1''=(7,1)$, which are in the table.
+\end{proof}
+
+So Lemma~\ref{lem:witness} applies. The quads $Q_2,\dots,Q_6$ of $B_i$ give the edges $1\,2$, $2\,3$, $3\,4$, $4\,5$, $5\,1$ of $G_+$, and $Q_1,Q_2,Q_4,Q_5,Q_6$ give the edges $\m1\,\m2$, $\m2\,\m3$, $\m3\,\m4$, $\m4\,\m5$, $\m5\,\m1$ of $G_-$. So each of the two graphs contains $m$ disjoint $5$-cycles, one for every block. A vertex cover contains at least three vertices of a $5$-cycle, so \emph{every positive and every negative guard set of $R_m$ has at least $3m=\frac14(n+2h-2)$ corners.} This is Theorem~\ref{thm:chain} for $n=10h+2$.
+
+\subsection*{More corners}
+For $k\ge1$ we add to $R_m$ a \emph{corridor} of $k$ rectangles $S_1,\dots,S_k$ of width $1$ and length $8$. In the coordinates of $B_m$ let
+\[
+S_1=[6,7]\times[-7,1],\qquad S_2=[6,14]\times[-7,-6],\qquad S_{j+2}=S_j+(7,-7) .
+\]
+So the $S_j$ are vertical and horizontal in turn, consecutive ones have a unit square in common, and others are disjoint. The right side of $B_m$ becomes a door to $S_1$. Let $R_{m,k}$ be the polygon obtained in this way (Figure~\ref{fig:chain}(b)). The corner $\m1''$ of $B_m$ is now $(7,1)$. Put
+$r_0=2$ and $s_0=\m1''$, corners of $B_m$. The two long sides of the corridor begin at $r_0$ and at $s_0$, and each of them has one more corner in every $S_j$: in the common square of $S_j$ and $S_{j+1}$ if $j<k$, and at the end of $S_k$ if $j=k$. We call these two corners $r_j$ and $s_j$ in such a way that $r_{j-1}s_j$ and $s_{j-1}r_j$ are edges. So $R_{m,k}$ has
+\[
+n=10m+2+2k\ \text{ corners},\qquad h=m\ \text{ holes},
+\]
+and the quads $T_j=r_{j-1}\,s_j\,r_j\,s_{j-1}$, $j=1,\dots,k$, which are convex, together with those of the blocks form a convex quadrangulation. The $r_j$ are positive, and the $s_j$ are negative.
+
+\emph{The points $w_1,\dots,w_6$ of the blocks are still seen from the corners of their quads only.} In the proof of Lemma~\ref{lem:points} only the right door of $B_m$ is new. Again the lines from $w_2$ and $w_3$ through this door have heights between $-3$ and $4$ for $6\le x\le8$, so they stay in $S_1$ behind the door and leave the polygon at $x=7$ at the latest, and they meet no corners but $2$ and $\m1''$.
+
+\emph{The center of $S_j$ is seen from the four corners of $T_j$ and from no other corner.} It lies in $T_j$, which is convex. The rectangle $S_j$ contains no other corners. A segment in the polygon that begins at the center and leaves $S_j$ does so through a long side of $S_j$, in one of the unit squares at the ends or, if $j=1$, through the right door of $B_m$. When it leaves $S_j$, it has gone $\frac12$ sideways and at least $3$ along $S_j$ (at least $2$ in the case of the door). It
+cannot go more than $4$ along $S_j$ altogether: behind the unit squares, the polygon does not reach beyond the ends of $S_j$ either. Behind the door, a segment that has gone $4$ along $S_1$ is at the height $1$ and has gone at most $1$ sideways, so its abscissa is at least $\frac{13}2-1=\frac{11}2$; there the edge from $3$ to $\m1''$, which has the height $1$ and goes from $x=4$ to $x=7$, stops it. So it gets no farther than $\frac12\cdot\frac43-\frac12=\frac16$ away from $S_j$, or $\frac12\cdot\frac42-\frac12=\frac12$ in the case of the door. There is no corner outside $S_j$ so close behind the openings.
+
+So Lemma~\ref{lem:witness} applies again. The quads $T_2,\dots,T_k$ give the edges of the path $r_1r_2\dots r_k$ in $G_+$ and of the path $s_1s_2\dots s_k$ in $G_-$, and these paths have no corner in common with the $5$-cycles of the blocks. A path with $k$ vertices contains $\floor{k/2}$ disjoint edges. So every positive and every negative guard set of $R_{m,k}$ has at least
+\[
+3m+\floor{\frac k2}=\floor{\frac{12m+2k}4}=\floor{\frac{n+2h-2}4}
+\]
+corners. As $m=h$ and $k$ are arbitrary, this proves Theorem~\ref{thm:chain}.\qed
+
+\smallskip
+For the negative sign we can say a little more. The quad $T_1$ gives the edge $s_0s_1$ of $G_-$, and $s_0$ is in none of the $5$-cycles either. So we may take the path $s_0s_1\dots s_k$, and every negative guard set of $R_{m,k}$ has at least $3m+\floor{(k+1)/2}=\floor{(n+2h)/4}$ corners. The same is true of $R_m$, where $\floor{(n+2h)/4}=3m$.
+
+%=====================================================================
+\section{Guards of one sign: remarks}\label{sec:remarks}
+
+\subsection*{Signs that depend on the polygon only}
+There is a choice of signs that does not refer to a quadrangulation. Direct the boundary of $P$ so that $P$ lies on the left, and call a corner \emph{black} if the edge that leaves it is horizontal, and \emph{white} if this edge is vertical.
+
+\begin{corollary}\label{cor:colors}
+Every orthogonal polygon with $n$ corners and $h\ge1$ holes has a guard set of at most $\floor{(n+2h-2)/4}$ corners that are all black or all white.
+\end{corollary}
+
+\begin{proof}
+If no two edges of $P$ lie on one line, there is a convex quadrangulation in which every diagonal joins a black and a white corner \cite[Theorem~2.1]{Shermer26}. The edges of $P$ do so anyway. Hence the signs are the colors, and Theorem~\ref{thm:upper} applies. If some edges lie on one line, move every edge parallel to itself by less than $\varepsilon$ so that this is no longer the case. For small $\varepsilon$ we get an orthogonal polygon $P_\varepsilon$ with the same numbers $n$ and $h$ and the same colors of the corners; see
+\cite[Section~10]{Shermer26}. There are only finitely many sets of corners. So one set $A$ of at most $\floor{(n+2h-2)/4}$ corners of one color serves for a sequence $\varepsilon\to0$. Every point $x$ in the interior of $P$ is seen in infinitely many of these $P_\varepsilon$ from the same corner of $A$, so in the limit it is seen from this corner in $P$. Every other point of $P$ is a limit of such points $x$, infinitely many of which are seen from the same corner of $A$. So $A$ guards $P$.
+\end{proof}
+
+In the polygons of Sections~\ref{sec:example} and~\ref{sec:chain} the signs are the colors: the positive corners are the black ones in Section~\ref{sec:example} and the white ones in Section~\ref{sec:chain}. So Theorems~\ref{thm:example} and~\ref{thm:chain} hold for the colors, too.
+
+\subsection*{Few corners}
+For $n<10h+2$ we do not know in general when the bound $\floor{(n+2h-2)/4}$ is attained. It is attained in Theorem~\ref{thm:example}, where $n=20$ and $h=3$. A counterexample to Question~\ref{q:mp} with fewer corners could only have $n=16$ and $h=3$: we need $h\ge3$ and have $n\ge4h+4$, and for $n=18$ and $h=3$ Theorem~\ref{thm:upper} gives $\floor{22/4}=\floor{21/4}$. So it would be a rectangle with three
+rectangular holes. We do not know whether there is one.
+
+%=====================================================================
+\section{Disjoint maximal rectangles}\label{sec:rectangles}
+
+In this section guards may stand anywhere in the polygon.
+
+\subsection*{Thirteen squares}
+Let $Y$ be the union of the $13$ unit squares in Figure~\ref{fig:rect:small}(a). Its outer polygon has the corners $(0,0)$, $(4,0)$, $(4,3)$, $(3,3)$, $(3,4)$, $(2,4)$, $(2,5)$, $(1,5)$, $(1,4)$, $(0,4)$, and its hole has the corners $(1,1)$, $(3,1)$, $(3,2)$, $(2,2)$, $(2,3)$, $(1,3)$.
+
+\begin{proposition}\label{prop:rect:Y}
+The polygon $Y$ has one hole, $\nu(Y)=2$ and $g(Y)=3$.
+\end{proposition}
+
+\begin{proof}
+\emph{Rectangles.} A maximal rectangle has a piece of the boundary on each of its four sides, so its corners have integer coordinates. No four of the unit squares of $Y$ have a common corner. So every maximal rectangle has width $1$ and is a full row or a full column of squares:
+\begin{gather*}
+U_1=[0,1]\times[0,4],\quad U_2=[1,2]\times[3,5],\quad U_3=[2,3]\times[2,4],\quad U_4=[3,4]\times[0,3],\\
+U_5=[0,3]\times[3,4],\quad U_6=[2,4]\times[2,3],\quad U_7=[0,4]\times[0,1].
+\end{gather*}
+Table~\ref{tab:rect}(a) shows how they meet. The disjoint pairs are $U_1U_3$, $U_1U_4$, $U_1U_6$, $U_2U_4$, $U_2U_7$, $U_3U_7$, $U_5U_7$, $U_6U_7$. Any two of $U_3,U_4,U_6$ meet, so $U_1$ does not belong to three pairwise disjoint rectangles; nor does $U_2$, since $U_4$ and $U_7$ meet; nor does $U_7$ together with two of $U_3,U_5,U_6$, since any two of these meet.
+So $\nu(Y)=2$. The points $(1,4)$, $(2,3)$ and $(3,1)$ meet all seven rectangles, so $g(Y)\le3$.
+
+\emph{Guards.} Consider the points
+\[
+p_1=(\tfrac12,\tfrac32),\quad p_2=(2,\tfrac{17}4),\quad p_3=(2,\tfrac{11}4),\quad p_4=(3,\tfrac74),\quad p_5=(\tfrac32,1)
+\]
+in Figure~\ref{fig:rect:small}(b). They see at most the following parts of $Y$:
+\begin{equation}\label{eq:rect:Y}
+\begin{array}{@{}l@{\ \ }l@{}}
+p_1:&x\le2,\ \text{and }x=2\text{ only at }(2,0);\\
+p_2:&x\le2,\ y\ge\frac74;
+\end{array}\qquad
+\begin{array}{@{}l@{\ \ }l@{}}
+p_3:&x\ge2,\ y\ge\frac54;\\
+p_4:&x\ge3;\qquad p_5:\ \ y\le1.
+\end{array}
+\end{equation}
+Indeed, a point inside an edge sees nothing beyond the line through this edge. This gives $x\le2$ for $p_2$, $x\ge2$ for $p_3$, $x\ge3$ for $p_4$ and $y\le1$ for $p_5$. The rest is seen as follows.
+\begin{itemize}
+\item[$p_1$:] The points with $1<x<2$ and $1<y<3$ are outside $Y$. So a segment from $p_1$ that goes beyond $x=1$ has slope at most $-1$ or at least $3$. Since $0\le y\le5$ in $Y$, it ends at $x\le2$ in the first case, with equality only at $(2,0)$, and at $x\le\frac53$ in the second case.
+\item[$p_2$:] The points seen from $p_2$ with $1\le x<2$ have $y\ge3$, and those with $x=2$ have $y\ge2$, because $(2,2)$ is a corner of the hole and the points with $x=2$ and $1<y<2$ are outside $Y$. A segment from $p_2$ that goes beyond $x=1$ crosses this line at a height of at least $3$. So it falls by at most $\frac54$ per unit, and as $x\ge0$, its height is at least $\frac{17}4-\frac52=\frac74$.
+\item[$p_3$:] The points seen from $p_3$ with $x\le3$ have $y\ge2$. A segment from $p_3$ that goes beyond $x=3$ crosses this line at a height of at least $2$. So it falls by at most $\frac34$ per unit, and as $x\le4$, its height is at least $\frac{11}4-\frac32=\frac54$.
+\end{itemize}
+By \eqref{eq:rect:Y}, no point of $Y$ sees both points of any of the pairs $p_1p_3$, $p_1p_4$, $p_2p_4$, $p_2p_5$, $p_3p_5$. In other words, a guard can see two of the five points only if they are neighbors in the cycle $p_1p_2p_3p_4p_5$. Among any three of them there are two that are not neighbors. So
+a guard sees at most two of the five points, and two guards do not see all of them.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\input{figs/fig_rect_small}
+\caption{(a)~The polygon $Y$ and the middle lines of its seven maximal rectangles. (b)~Five points in $Y$. (c)~Only neighbors in this cycle can be seen by the same guard. (d),~(e)~The smallest counterexamples if squares may meet only at a corner.}\label{fig:rect:small}
+\end{figure}
+
+\begin{table}[t]
+\caption{How two maximal rectangles meet: in a rectangle ($\bullet$), only in a part of a side ($|$), only in one point ($\circ$), or not at all ($-$). (a)~The polygon $Y$. (b)~The polygon $M$. (c)~The polygon $Z$.}\label{tab:rect}
+\small
+\setlength{\tabcolsep}{3pt}%
+\begin{tabular}[t]{@{}c|cccccc@{}}
+\multicolumn{7}{c}{(a)}\\[2pt]
+ & $U_2$ & $U_3$ & $U_4$ & $U_5$ & $U_6$ & $U_7$\\
+\hline
+$U_1$ & $|$ & $-$ & $-$ & $\bullet$ & $-$ & $\bullet$\\
+$U_2$ & & $|$ & $-$ & $\bullet$ & $\circ$ & $-$\\
+$U_3$ & & & $|$ & $\bullet$ & $\bullet$ & $-$\\
+$U_4$ & & & & $\circ$ & $\bullet$ & $\bullet$\\
+$U_5$ & & & & & $|$ & $-$\\
+$U_6$ & & & & & & $-$
+\end{tabular}\hfill
+\begin{tabular}[t]{@{}c|cccccc@{}}
+\multicolumn{7}{c}{(b)}\\[2pt]
+ & $V_1$ & $V_2$ & $V_3$ & $V_4$ & $V_5$ & $V_6$\\
+\hline
+$V_0$ & $\bullet$ & $\bullet$ & $\bullet$ & $|$ & $\circ$ & $-$\\
+$V_1$ & & $|$ & $-$ & $-$ & $-$ & $\bullet$\\
+$V_2$ & & & $|$ & $\circ$ & $-$ & $-$\\
+$V_3$ & & & & $\bullet$ & $|$ & $-$\\
+$V_4$ & & & & & $\bullet$ & $-$\\
+$V_5$ & & & & & & $\bullet$
+\end{tabular}\hfill
+\begin{tabular}[t]{@{}c|ccccccc@{}}
+\multicolumn{8}{c}{(c)}\\[2pt]
+ & $W_2$ & $W_3$ & $W_4$ & $W_5$ & $W_6$ & $W_7$ & $W_8$\\
+\hline
+$W_1$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $-$ & $-$ & $-$\\
+$W_2$ & & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $-$ & $-$\\
+$W_3$ & & & $-$ & $\bullet$ & $\bullet$ & $-$ & $-$\\
+$W_4$ & & & & $-$ & $-$ & $\bullet$ & $-$\\
+$W_5$ & & & & & $-$ & $\bullet$ & $\bullet$\\
+$W_6$ & & & & & & $\bullet$ & $-$\\
+$W_7$ & & & & & & & $-$
+\end{tabular}
+\end{table}
+
+\subsection*{The smallest example}
+Among the orthogonal polygons that are made of unit squares, $Y$ is a smallest counterexample to Conjecture~\ref{conj:rect}. This statement rests on a computer search, unlike the theorems and propositions of this paper, and it depends on what is allowed at the corners. If no two squares meet only at a corner, the union of the squares is an orthogonal polygon in our sense, provided it is connected. There are $2216$ of these
+with at most $13$ squares and at least one hole, up to rotations and reflections, and $Y$ is the only counterexample among them. If the squares have to be connected through sides, but two of them may meet only at a corner, the smallest counterexample has $11$ squares (Figure~\ref{fig:rect:small}(d)). If the squares may even be connected through corners only, the smallest counterexample has $7$ squares (Figure~\ref{fig:rect:small}(e)). Both are unique, too. Here a segment may pass through a common corner of two squares, and again the packing number is $2$ and three guards are needed.
+(Ma\ss berg calls ``the union of a finite number of lattice squares'' a polyomino. He must mean squares that are connected through sides: by \cite[Theorem~10]{Massberg14}, two guards are enough for every polyomino made of $7$ squares.)
+
+\subsection*{Any number of holes}
+We now prove Theorem~\ref{thm:rect:k}.
+
+\begin{figure}[t]
+\centering
+\input{figs/fig_rect_family}
+\caption{(a)~The polygon $M$ and the middle lines of its maximal rectangles. (b)~Five points in $M$; the door is dotted. (c)~The polygon $P_3$ and the middle lines of $V_0^1,V_0^2,V_0^3$.}\label{fig:rect:family}
+\end{figure}
+
+\emph{The construction.} Let $M$ be the union of the $15$ unit squares in Figure~\ref{fig:rect:family}(a). Its outer polygon has the corners $(2,0)$, $(5,0)$, $(5,4)$, $(2,4)$, $(2,6)$, $(1,6)$, $(1,3)$, $(0,3)$, $(0,2)$, $(1,2)$, $(1,1)$, $(2,1)$, and its hole has the corners $(3,1)$, $(4,1)$, $(4,3)$, $(2,3)$, $(2,2)$, $(3,2)$. We call the edge
+from $(1,6)$ to $(2,6)$ the \emph{door} of $M$. Let $M_1=M$, and for $j\ge2$ let $M_j$ be the image of $M$ under
+\[
+(x,y)\mapsto(8-y,\ 6(j-1)+x),
+\]
+which is a quarter turn and a translation. We put $P_1=M$ and, for $h\ge2$,
+\[
+P_h=M_1\cup M_2\cup\dots\cup M_h\cup\bigl([1,2]\times[1,6h-4]\bigr).
+\]
+For $j\ge2$ the copy $M_j$ lies in $[2,8]\times[6j-6,6j-1]$, and its door is the part $6j-5\le y\le6j-4$ of the line $x=2$. So \emph{the copies are pairwise disjoint, and each of them meets the closure of the rest of $P_h$ only in its door.} (At the height $6$, the points of $M_1$ have $x\le2$ and those of $M_2$ have $x\ge5$.) Hence $P_h$ is an orthogonal polygon with $h$ holes.
+
+\begin{proof}[Proof of Theorem~\ref{thm:rect:k}]
+We show that $\nu(P_h)=2h$ and $g(P_h)=3h$.
+
+\emph{Rectangles.} No four unit squares of $P_h$ have a common corner. So the maximal rectangles are again full rows and columns. Those of $M$ are
+\begin{gather*}
+V_0=[1,2]\times[1,6],\quad V_1=[1,5]\times[3,4],\quad V_2=[0,2]\times[2,3],\quad V_3=[1,3]\times[1,2],\\
+V_4=[2,3]\times[0,2],\quad V_5=[2,5]\times[0,1],\quad V_6=[4,5]\times[0,4].
+\end{gather*}
+For $1\le i\le6$ let $V_i^j$ be the copy of $V_i$ in $M_j$. Only $V_0$ reaches the door. So the other maximal rectangles of $P_h$ are the long column $V_0^1=[1,2]\times[1,6h-4]$ (for $h=1$ it is $V_0$) and the rows $V_0^j=[1,7]\times[6j-5,6j-4]$ with $2\le j\le h$, which are the copies of $V_0$, prolonged through the door.
+
+We put $V_0^j,V_1^j,\dots,V_6^j$ into the class $j$. The rectangles of a class meet as Table~\ref{tab:rect}(b) shows, because $V_0^j\cap M_j$ is the copy of $V_0$. The disjoint pairs in this table are $V_0V_6$, $V_1V_3$, $V_1V_4$, $V_1V_5$, $V_2V_5$, $V_2V_6$, $V_3V_6$, $V_4V_6$. Any two of $V_0,V_2,V_3,V_4$ meet,
+so $V_6$ does not belong to three pairwise disjoint rectangles. Any two of $V_3,V_4,V_5$ meet, so $V_1$ does not either. Only the pair $V_2V_5$ is left. So a packing contains at most two rectangles of each of the $h$ classes, and $\nu(P_h)\le2h$. The $2h$ rectangles $V_1^j$ and $V_5^j$ are pairwise disjoint, so $\nu(P_h)=2h$.
+
+\emph{Guards that suffice.} In $M$, the point $(2,3)$ lies in $V_0$, $V_1$ and $V_2$, the point $(2,1)$ in $V_3$, $V_4$ and $V_5$, and the point $(4,1)$ in $V_6$. So the $3h$ copies of these points meet all maximal rectangles of $P_h$, and $g(P_h)\le3h$.
+
+\emph{Guards that are necessary.} Consider the points
+\[
+p_1'=(\tfrac72,\tfrac72),\quad p_2'=(\tfrac12,2),\quad p_3'=(\tfrac52,2),\quad p_4'=(\tfrac72,1),\quad p_5'=(4,\tfrac32)
+\]
+in Figure~\ref{fig:rect:family}(b). They see at most the following parts of $M$:
+\begin{equation}\label{eq:rect:M}
+\begin{array}{@{}l@{\ \ }l@{}}
+p_1':&2\le y\le\frac{13}3,\ \text{and }y=2\text{ only at }(5,2);\\
+p_2':&x\le\frac72,\ 2\le y\le5;
+\end{array}\qquad
+\begin{array}{@{}l@{\ \ }l@{}}
+p_3':&x\le\frac72,\ y\le2;\\
+p_4':&y\le1;\qquad p_5':\ \ x\ge4,\ y\le4.
+\end{array}
+\end{equation}
+The points $p_2',\dots,p_5'$ lie inside edges. This gives $y\ge2$ for $p_2'$, $y\le2$ for $p_3'$, $y\le1$ for $p_4'$ and $x\ge4$ for $p_5'$; and $M$ has no points with $x\ge4$ and $y>4$. The rest is seen as follows.
+\begin{itemize}
+\item[$p_1'$:] The point is the center of a square of $V_1$. A segment from $p_1'$ can leave $V_1$ through the top side only at $1\le x\le2$. Then it rises by at most $\frac13$ per unit, and $x\ge1$ up there, so $y\le\frac72+\frac56=\frac{13}3$. It can leave $V_1$ through the bottom side only at $x\le2$ or at $x\ge4$. In the first case it falls by at most $\frac13$ per unit, and
+as $x\ge0$, $y\ge\frac72-\frac76>2$. In the second case it falls by at most $1$ per unit, and as $x\le5$, $y\ge\frac72-\frac32=2$, with equality only at $(5,2)$.
+\item[$p_2'$:] The points seen from $p_2'$ with $y\le3$ have $x\le3$. A segment from $p_2'$ that goes above $y=3$ crosses this line at $1\le x\le2$. So for every unit of height it goes to the right by at least $\frac12$ and at most $\frac32$. Up to the height $4$ this gives $x\le\frac12+3=\frac72$. Above this height, $x\le2$, so $y\le2+3=5$.
+\item[$p_3'$:] The points seen from $p_3'$ with $y\ge1$ have $x\le3$. A segment from $p_3'$ that goes below $y=1$ crosses this line at $2\le x\le3$. So it goes sideways by at most $\frac12$ per unit of height, and as $y\ge0$, $x\le\frac52+1=\frac72$.
+\end{itemize}
+By \eqref{eq:rect:M}, no point of $M$ sees both points of any of the pairs $p_1'p_3'$, $p_1'p_4'$, $p_2'p_4'$, $p_2'p_5'$, $p_3'p_5'$. (For $p_1'p_3'$: such a point would have the height $2$, so it would be $(5,2)$, but $p_3'$ sees only points with $x\le\frac72$.) So, as before, \emph{no point of $M$ sees three of the five points}. Also by \eqref{eq:rect:M}, \emph{none of the five points sees a point of the
+door}, because the door has the height $6$.
+
+Now consider the copies of the five points in $M_j$. A segment in $P_h$ from one of them to a point outside $M_j$ would pass through the door of $M_j$, which is impossible. So they are seen only from points of $M_j$ that are not on the door, and no point sees three of them. Hence at least three guards stand in $M_j$ and not on its door. This holds for every $j$, and the copies
+are pairwise disjoint. So $g(P_h)\ge3h$.
+\end{proof}
+
+\subsection*{Rectangles that touch}
+What if we count rectangles as disjoint when they touch but have no common interior point? Then the packing number can only become larger, and the examples above prove nothing: $Y$ has the four rectangles $U_1,U_2,U_3,U_4$, and $P_h$ has the $4h$ rectangles $V_1^j,V_2^j,V_3^j,V_5^j$. But the conjecture is false in this version, too.
+
+Let $Z$ be the polygon in Figure~\ref{fig:rect:touch}. It consists of $60$ unit squares. Its outer polygon has the corners $(1,0)$, $(9,0)$, $(9,5)$, $(14,5)$, $(14,1)$, $(15,1)$, $(15,6)$, $(9,6)$, $(9,11)$, $(0,11)$, $(0,5)$, $(1,5)$, and its two holes are the rectangles $[3,8]\times[1,5]$ and $[2,8]\times[6,10]$.
+
+\begin{figure}[t]
+\centering
+\input{figs/fig_rect_touch}
+\caption{(a)~The polygon $Z$ and its eight maximal rectangles: $W_1$ and $W_3$ are dashed (a little smaller than they are), for the others the middle lines are drawn. (b)~The six points in the proof of Proposition~\ref{prop:rect:Z}.}\label{fig:rect:touch}
+\end{figure}
+
+\begin{proposition}\label{prop:rect:Z}
+Two maximal rectangles of $Z$ either have no common point or have common interior points. We have $\nu(Z)=3$ and $g(Z)=4$.
+\end{proposition}
+
+\begin{proof}
+\emph{Rectangles.} Four squares with a common corner exist in $Z$ only in the first two columns above $y=5$ and in the second and third column below $y=6$. So the maximal rectangles are
+\begin{gather*}
+W_1=[0,2]\times[5,11],\quad W_2=[1,2]\times[0,11],\quad W_3=[1,3]\times[0,6],\quad W_4=[0,9]\times[10,11],\\
+W_5=[0,15]\times[5,6],\quad W_6=[1,9]\times[0,1],\quad W_7=[8,9]\times[0,11],\quad W_8=[14,15]\times[1,6].
+\end{gather*}
+Table~\ref{tab:rect}(c) shows how they meet. This proves the first statement. The only rectangles disjoint from $W_5$ are $W_4$ and $W_6$, so a packing that contains $W_5$ has at most three members, and $W_4,W_5,W_6$ is one. Now consider a packing without $W_5$. Among $W_1,W_2,W_3,W_4,W_6,W_7$, the disjoint pairs are $W_1W_6$, $W_6W_4$, $W_4W_3$, $W_3W_7$, $W_7W_1$, which form a cycle of length five, and $W_2W_7$. So at
+most two of these six belong to the packing, and together with $W_8$ there are at most three members. Hence $\nu(Z)=3$.
+
+\emph{Guards.} The point $(1,10)$ lies in $W_1,W_2,W_4$, the point $(2,1)$ in $W_3,W_6$, the point $(8,0)$ in $W_7$, and the point $(14,5)$ in $W_5,W_8$. So $g(Z)\le4$. Now consider the points
+\[
+p_1''=(5,10),\quad p_2''=(0,\tfrac{13}2),\quad p_3''=(3,\tfrac92),\quad p_4''=(\tfrac{13}2,1),\quad p_5''=(8,7),\quad p_6''=(14,2).
+\]
+They lie inside edges. So $p_1''$ sees only points of $W_4$, $p_4''$ only points of $W_6$, and $p_6''$ only points with $x\ge14$. The others see at most the following parts of $Z$:
+\begin{equation}\label{eq:rect:Z}
+p_2'':\ \ x\le6,\ y\ge2;\qquad p_3'':\ \ x\le3,\ y\le9;\qquad p_5'':\ \ 8\le x\le10 .
+\end{equation}
+\begin{itemize}
+\item[$p_2''$:] A segment from $p_2''$ that goes beyond $x=2$ crosses this line at a height of at least $10$ or at most $6$. In the first case it rises by at least $\frac74$ per unit, and $y\le11$ gives $x\le\frac{18}7$. In the second case it falls by at least $\frac14$ per unit, so $x\le6$ as long as $y\ge5$. Hence a segment from $p_2''$ that goes below $y=5$ crosses this line at $1\le x\le3$ and enters $W_3$ there. It falls by at most $\frac32$ per unit, so as long as $x\le3$, its height is at least $\frac{13}2-\frac92=2$. Below $y=5$
+one can leave $W_3$ only at heights of at most $1$. So the segment stays in $W_3$, where $x\le3$ and thus $y\ge2$.
+\item[$p_3''$:] The edge gives $x\le3$. A segment from $p_3''$ that goes above $y=6$ crosses this line at $x\le2$. So it rises by at most $\frac32$ per unit, and as $x\ge0$, $y\le\frac92+\frac92=9$.
+\item[$p_5''$:] The edge gives $x\ge8$. A segment from $p_5''$ that goes beyond $x=9$ crosses this line at a height of at most $6$. So it falls by at least $1$ per unit, and it stays in $W_5$, where $y\ge5$. This gives $x\le10$.
+\end{itemize}
+Hence no point of $Z$ sees both points of any of the pairs $p_1''p_3''$, $p_1''p_4''$, $p_2''p_4''$, $p_2''p_5''$, $p_3''p_5''$, so no point sees three of $p_1'',\dots,p_5''$. A guard who sees $p_6''$ has $x\ge14$ and sees none of $p_1'',\dots,p_5''$. For these five points at least three more guards are needed. So $g(Z)\ge4$.
+\end{proof}
+
+A rectangle here is never just a segment, as in \cite{Massberg14}, where every maximal rectangle has an area of at least $2$ (Lemma~11). If segments counted, the one from $(2,2)$ to $(2,5)$ would form a packing with $U_1$ and $U_4$ in $Y$, and the longest horizontal segments at the heights $1$, $2$ and $3$ would form one in $M$. So $Y$ and, with the copies of these segments, the polygons $P_h$ would not be counterexamples then. But $Z$ would still be one: every horizontal or vertical segment in $Z$ lies in one of the eight rectangles.
+
+\subsection*{What remains true}
+The number of guards is still bounded by a function of $\nu(P)$ alone.
+
+\begin{proposition}\label{prop:rect:upper}
+Let $P$ be an orthogonal polygon with any number of holes, and let $\nu=\nu(P)$. Then $g(P)\le\nu\,(1+\log_2\nu)$, and if $\nu=2$, then $g(P)\le3$.
+\end{proposition}
+
+\begin{proof}
+Let $f(\mu)$ be the smallest number of points that is enough to meet all members of any finite family of rectangles among which at most $\mu$ are pairwise disjoint. Then $f(0)=0$. We show that $f(\mu)$ exists and that
+\[
+f(\mu)\le\mu+f(\lambda)+f(\mu-1-\lambda)\qquad\text{for }0\le\lambda\le\mu-1 .
+\]
+If the family does not contain $\lambda+1$ pairwise disjoint members, $f(\lambda)$ points are enough. Otherwise let $x_0$ be the smallest number such that $\lambda+1$ pairwise disjoint members lie in the half-plane $x\le x_0$. Among the members strictly to the left of the line $x=x_0$, at most $\lambda$ are pairwise disjoint. The members strictly to the right
+of it are disjoint from those $\lambda+1$ members, so at most $\mu-1-\lambda$ of them are pairwise disjoint. The other members meet the line in intervals, at most $\mu$ of which are pairwise disjoint; so $\mu$ points of the line meet all of them. This proves the inequality.
+
+It gives $f(1)\le1$ and $f(2)\le2+f(0)+f(1)\le3$. For $\mu\ge2$ choose $\lambda=\floor{(\mu-1)/2}$. Then $\lambda$ and $\mu-1-\lambda$ are at most $\mu/2$, and by induction $f(\mu)\le\mu+(\mu-1)\log_2\mu\le\mu(1+\log_2\mu)$. Finally, apply this to the maximal rectangles of $P$, of which there are finitely many.
+\end{proof}
+
+So if $\nu(P)=2$, three is the right number, by Proposition~\ref{prop:rect:Y}. For arbitrary families of rectangles, a bound of this kind is due to K\'arolyi \cite{Karolyi91}, and the better bound $O(\nu(\log\log\nu)^2)$ is known \cite{CFPS15}. We do not know whether $g(P)\le\frac32\nu(P)$ for all $P$, or whether $g(P)\le c\,\nu(P)$ with any constant~$c$.
+
+Wegner \cite{Wegner65} conjectured that $2\nu-1$ points are enough to meet all members of any finite family of rectangles among which at most $\nu\ge1$ are pairwise disjoint. This was recently disproved by Ajwani, Gajjala, Raman, and Ray \cite{AGRR26}; see also Bal \cite{Bal26}. Both preprints contain a family of $64$ rectangles with $\nu=16$ that
+needs at least $32$ points. There the rectangles are arbitrary; polygons and guards do not occur.
+
+Ma\ss berg proved that $\floor{\ell/6}$ guards are enough for a polyomino without holes and with perimeter $\ell\ge6$, and he noted that his conjecture would imply the same with holes \cite[Section~4]{Massberg14}. Our examples do not contradict this bound. As far as we know, the question is open for polyominoes with holes.
+
+%=====================================================================
+\section{Tests by computer}\label{sec:tests}
+The proofs of the theorems and propositions do not depend on any computation; the statements about the smallest examples in Section~\ref{sec:rectangles} do. Independently of the proofs, programs that work with whole numbers and fractions checked the following.
+
+\emph{Guards of one sign.} The programs checked the polygons, their quads, the points and Tables~\ref{tab:example} and~\ref{tab:chain}: the polygon of Theorem~\ref{thm:example}, $R_m$ for $m\le5$, and $R_{m,k}$ for $m\le3$ and $k\le6$. In all cases the numbers $\tau(G_+)$ and $\tau(G_-)$ were computed, too; for $R_m$ and $R_{m,k}$ the first one is $\floor{(n+2h-2)/4}$ and the second one $\floor{(n+2h)/4}$. In the polygon of Theorem~\ref{thm:example}, four corners of arbitrary signs are not enough, so five is the exact number there.
+Proposition~\ref{prop:sum} was tested on all complexes with $d=q\le3$ and on random complexes with up to $40$ quads.
+
+\emph{Rectangles.} One program repeats the search for the smallest examples. It also checks the polygons $Y$, $M$ and $Z$, Table~\ref{tab:rect}, the points, the statements \eqref{eq:rect:Y}, \eqref{eq:rect:M} and \eqref{eq:rect:Z} with some steps of their proofs, and the numbers $\nu$ and $g$ of these three polygons. For $P_h$ it checks the maximal rectangles and $\nu(P_h)$ for $h\le6$, and what the points see for $h\le3$.
+
+The programs are in the folder \texttt{programs} that comes with this paper.
+
+%=====================================================================
+\section*{Use of artificial intelligence}
+The author started and directed this work. Claude, a language model by Anthropic, was used throughout: in the search for the examples and the proofs, for the programs, and in writing the text. Unlike the theorem in \cite{Shermer26}, the results of this paper have not been verified in a proof assistant. The author takes responsibility for the content.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}
