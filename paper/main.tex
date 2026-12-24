@@ -44,7 +44,7 @@
 \author{Nicholas Amirsoleimani}
 \address{Independent researcher}
 \email{namir@berkeley.edu}
-\date{23 December 2026}
+\date{24 December 2026}
 \subjclass[2020]{Primary 68U05; Secondary 05C70, 52C99}
 \keywords{Art gallery theorem, orthogonal polygon, holes, vertex guards, convex quadrangulation, vertex cover, maximal rectangles, packing}
 
@@ -693,11 +693,11 @@ Proposition~\ref{prop:sum} was tested on all complexes with $d=q\le3$ and on ran
 
 \emph{Rectangles.} One program repeats the search for the smallest examples. It also checks the polygons $Y$, $M$ and $Z$, Table~\ref{tab:rect}, the points, the statements \eqref{eq:rect:Y}, \eqref{eq:rect:M} and \eqref{eq:rect:Z} with some steps of their proofs, and the numbers $\nu$ and $g$ of these three polygons. For $P_h$ it checks the maximal rectangles and $\nu(P_h)$ for $h\le6$, and what the points see for $h\le3$.
 
-The programs are in the folder \texttt{programs} that comes with this paper.
+The folders \texttt{programs} and \texttt{lean} that come with this paper contain the programs and the formal proof.
 
 %=====================================================================
 \section*{Use of artificial intelligence}
-The author started and directed this work. Claude, a language model by Anthropic, was used throughout: in the search for the examples and the proofs, for the programs, and in writing the text. Unlike the theorem in \cite{Shermer26}, the results of this paper have not been verified in a proof assistant. The author takes responsibility for the content.
+The author started and directed this work. Claude, a language model by Anthropic, was used throughout: in the search for the examples and the proofs, for the programs and the formal proof, and in writing the text. Theorems~\ref{thm:example}, \ref{thm:chain}, and~\ref{thm:rect:k} and the first statement of Theorem~\ref{thm:upper} have been verified in Lean~4 with Mathlib (folder \texttt{lean}). For Theorem~\ref{thm:upper}, the quadrangulation and its signs are taken as given there. What remains to be judged is whether the formal statements say what they should. The author takes responsibility for the content.
 
 \bibliographystyle{amsplain}
 \bibliography{refs}

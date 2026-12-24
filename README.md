@@ -25,11 +25,12 @@ For this rule, the guards may stand anywhere in the room, not only in corners. L
 - **A small example** consists of 13 squares: at most 2 such rectangles, but 3 guards are needed. A computer search shows that no smaller room made of squares will do, if no two squares meet only at a corner.
 - The conjecture also fails if rectangles that only touch are allowed.
 
-> **Preprint, 23 December 2026.** The paper has not been peer reviewed, and no human expert has checked it yet. Unlike the paper on Shermer's conjecture, it is not verified in a proof assistant. Claude (Anthropic) was used throughout the work; see the note at the end of the paper. If you find an error, please open an issue.
+> **Preprint, 24 December 2026.** The paper has not been peer reviewed, and no human expert has checked it yet. The four main theorems are verified in the proof assistant Lean 4, one of them in part; [`lean/README.md`](lean/README.md) says what exactly is verified. Claude (Anthropic) was used throughout the work; see the note at the end of the paper. If you find an error, please open an issue.
 
 | Folder | Content |
 |---|---|
 | [`paper/`](paper/main.pdf) | The paper (18 pages) with its LaTeX source |
+| [`lean/`](lean/README.md) | The formal proof in Lean 4 with Mathlib |
 | `programs/` | Programs that check the examples and draw the figures |
 
 ## The programs
@@ -52,4 +53,4 @@ To build the paper: `tectonic paper/main.tex`, or `pdflatex`, `bibtex`, then `pd
 
 ## License
 
-The paper (text and figures in `paper/`) is under [CC BY 4.0](LICENSE-paper). The programs (`programs/`) are under the [Apache License 2.0](LICENSE).
+The paper (text and figures in `paper/`) is under [CC BY 4.0](LICENSE-paper). The programs and the formal proof (`programs/`, `lean/`) are under the [Apache License 2.0](LICENSE).

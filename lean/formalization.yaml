@@ -1,0 +1,190 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Two guarding rules for orthogonal polygons that fail with holes"
+  description: >-
+    Lean 4 and Mathlib proof of four theorems about guarding orthogonal polygons with n corners and h
+    holes. Three of them are about guards of one sign: a convex quadrangulation gives every corner a sign,
+    and only corners of one sign are used. (1) There is a polygon with n = 20 and h = 3 that needs six such
+    guards, for either sign; this answers a question of Michael and Pinciu (2016), who asked whether
+    floor((n+h)/4) always suffice. (2) For every h >= 1 and every even n >= 10h + 2 there is a polygon that
+    needs floor((n+2h-2)/4) guards of one sign. (3) For h >= 1 there are always a guard set of positive
+    and a guard set of negative corners with together at most n/2 + h - 1 points. (4) For every h >= 1
+    there is a polygon with h holes that has at most 2h pairwise disjoint maximal rectangles and needs 3h
+    guards, wherever they stand; this refutes a conjecture of Maßberg (2014).
+  authors:
+    - "Nicholas Amirsoleimani"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Nicholas Amirsoleimani"
+
+classification:
+  arxiv: [cs.CG, math.CO]
+  msc2020: [68U05, 05C70, 52C99]
+
+sources:
+  - title: "Two guarding rules for orthogonal polygons that fail with holes"
+    authors:
+      - "Nicholas Amirsoleimani"
+    type: paper
+    location: "paper/main.pdf in this repository (24 December 2026), Theorems 1.2, 1.3, 1.4 and 1.6"
+    relationship: formalizes
+    note: >-
+      The four theorems are proved here, Theorem 1.3 for a given convex quadrangulation and given signs
+      (see scope). The formal proof takes other ways than the paper in several places (see fidelity),
+      so Lean verifies the theorems, not every sentence of the paper. The paper is a preprint, and no
+      human expert has checked it yet.
+    license: "CC-BY-4.0"
+    author_endorsement: participated
+  - title: "How to guard orthogonal polygons: diagonal graphs and vertex covers"
+    authors:
+      - "T. S. Michael"
+      - "Val Pinciu"
+    type: paper
+    id: "doi:10.1007/s00454-015-9756-0"
+    location: "Discrete & Computational Geometry 55 (2016), 410-422"
+    relationship: background
+    note: >-
+      Introduces guards of one sign, proves the bound floor((n+h)/4) for h <= 2 and asks whether it holds
+      for every h. The upper bound in Theorem 1.3 follows by their method; the proof here is
+      self-contained.
+  - title: "Perfect graphs and guarding rectilinear art galleries"
+    authors:
+      - "Jens Maßberg"
+    type: paper
+    id: "doi:10.1007/s00454-014-9587-4"
+    location: "Discrete & Computational Geometry 51 (2014), 569-577"
+    relationship: background
+    note: >-
+      Conjecture 9 there says that as many guards as there are pairwise disjoint maximal rectangles
+      suffice, also with holes. The fourth theorem here refutes it for every number of holes.
+
+status:
+  scope: >-
+    Proved: Theorems 1.2, 1.4 and 1.6 of the paper in full, and the first statement of Theorem 1.3 (the
+    bound on the sum). Not proved here: that every orthogonal polygon has a convex quadrangulation (Kahn, Klawe
+    and Kleitman 1983), and that every convex quadrangulation has signs. Theorem 1.3 takes a convex
+    quadrangulation and its signs as given, so its second statement, that floor((n+2h-2)/4) guards of
+    one sign always suffice, follows from the Lean theorem only together with these two facts. In
+    Theorems 1.2 and 1.4 both facts are part of what is proved, for the polygons there. Not formalized:
+    Corollary 5.1, the larger number floor((n+2h)/4) for negative guards in Section 4, the remark that no
+    bound (n+ch)/4 + C with c < 2 holds, Propositions 6.1 to 6.3, the searches by computer for smallest
+    examples, and statements about earlier work.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: same_sign_twenty
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+    - declaration: same_sign_lower
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+    - declaration: same_sign_upper
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+    - declaration: disjoint_rectangles_fail
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI agents with access to the Lean compiler, Mathlib and a shell wrote the Lean files on 23 and 24
+        December 2026, from the written proof in the paper and under the author's direction. The
+        statements were fixed first; five agents then proved the parts side by side.
+      cost:
+        wall_time: "less than an hour"
+        spend_usd: "subscription-based"
+        hardware: "one laptop"
+    - method: agent
+      models: ["Claude Opus 5.5", "Claude Opus 5.6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Used in the search for the examples and the proofs, and for the programs that check the examples.
+        The formal proof does not depend on these programs.
+      cost:
+        spend_usd: "subscription-based"
+        hardware: "two laptops"
+  notes: >-
+    The author started and directed the work and takes responsibility for it. Claude, a language model
+    by Anthropic, was used throughout: in the search for the examples and the proofs, for the programs
+    and the formal proof, and in writing the text of the paper. The proof uses no native_decide and no
+    axioms beyond the three standard ones.
+
+fidelity:
+  divergences: >-
+    (1) An orthogonal polygon with h holes is a compact connected set P that is the closure of its
+    interior and whose boundary consists of h + 1 pairwise disjoint simple polygons. That one of them is the
+    outer polygon and the others are holes inside it follows from this, but is not stated or proved
+    separately. (2) A quad is given by the set of its four corners, and a quadrangulation by a set of quads
+    whose sides are edges or diagonals, instead of a set of noncrossing diagonals. Signs are truth values:
+    positive is true. (3) Theorem 1.3 has the quadrangulation and the signs as hypotheses, and its bound is
+    written without division: 2(|A| + |B|) + 2 <= n + 2h. (4) Theorem 1.6 is stated without the symbols nu
+    and g: a packing of 2h rectangles exists and none is larger, a guard set of 3h points exists and
+    none is smaller. (5) Theorems 1.2, 1.4 and 1.6 say that polygons with these properties exist; their
+    corners are in the proofs, not in the statements. The polygon for Theorem 1.2 is the one in the paper.
+    Those for Theorems 1.4 and 1.6 have the same plan as in the paper but other measures: in the first
+    family the parts are shifted by (8,-8) each and the blocks are taller; in the second the copies are
+    not turned but stand one above the other on one long column, and their holes are two units wider. (6)
+    Other arguments than in the paper: Proposition 3.1 is proved with two rooted spanning trees and
+    without cutting the complex; the number of quads and the gluing of their sides are derived from a grid
+    of rectangles through all corners, without angle sums, turning numbers or Euler's formula.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 (a separate session that had not written the files)"
+  notes: >-
+    No human expert has reviewed the formal proof, its statements or the paper. A separate AI session
+    compared the definitions and the four statements with the paper and tested the definitions in Lean:
+    for example, a square and a square ring are accepted as polygons with 0 and 1 holes, two squares side by
+    side are not; in a square only the square itself is a maximal rectangle; and two squares that touch in
+    one point are not disjoint. The files as they are here were built from the sources and replayed with
+    leanchecker on 24 December 2026, on a Mac and on Linux; on Linux, lake comparator accepted the four
+    theorems with three kernels (con-ron, nanoda, and Lean's own).
+
+alignment:
+  namespace: "Rooms"
+  statements:
+    - source: "Paper, Theorem 1.2"
+      lean: "same_sign_twenty"
+      module: "Solution"
+      status: "proved"
+      note: "A compared theorem. It includes that the polygon has exactly one convex quadrangulation, and that this one has signs."
+    - source: "Paper, Theorem 1.3, first statement"
+      lean: "same_sign_upper"
+      module: "Solution"
+      status: "proved"
+      note: "A compared theorem. For a given convex quadrangulation with given signs."
+    - source: "Paper, Theorem 1.4"
+      lean: "same_sign_lower"
+      module: "Solution"
+      status: "proved"
+      note: "A compared theorem. The division is that of natural numbers, so it rounds down."
+    - source: "Paper, Theorem 1.6"
+      lean: "disjoint_rectangles_fail"
+      module: "Solution"
+      status: "proved"
+      note: "A compared theorem. Guards may stand anywhere in the polygon."
+    - source: "Paper, Lemma 2.1"
+      lean: "Rooms.quadrangulation_unique, Rooms.sign_guard_in_quad"
+      module: "TwoRules.Interface"
+      status: "proved"
+      note: "Not among the compared theorems. Of the sentence on vertex covers, only the direction that is needed: every guard set of one sign has a corner of every quad."
+    - source: "Paper, Proposition 3.1"
+      lean: "Rooms.complex_cover"
+      module: "TwoRules.InterfaceCover"
+      status: "proved"
+      note: "Not among the compared theorems."
+
+acknowledgements: >-
+  Lean 4 and Mathlib.
